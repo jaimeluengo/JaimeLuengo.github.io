@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude at Compass Lexecon, with every token owned · Intramura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#ECEEEA; --raised:#F7F8F5; --ink:#23262B; --soft:#5A606A; --rule:#C6CBC3;
+  --wall:#2639A8; --wall-2:#1D2C85; --inside:#2F6B4F; --outside:#C98A00; --outside-ink:#8C5E00; --refused:#B2361F;
+  --sans:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+  background-size:48px 48px;background-position:-1px -1px;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(236,238,234,.55),rgba(236,238,234,.93) 60%);pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 28px 80px}
+a{color:var(--wall)}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:700;max-width:22ch}
+h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.lead{font-size:19px;color:var(--soft);max-width:60ch}
+.card{background:var(--raised);border:1px solid var(--rule);border-radius:4px}
+section{padding:72px 0 0}
+.sec-head{display:flex;gap:18px;align-items:baseline;margin-bottom:22px}
+.sec-head .num{font-family:var(--mono);font-size:13px;color:var(--wall);border:1px solid var(--wall);padding:2px 7px;border-radius:2px}
+.sec-sub{margin:10px 0 28px;max-width:66ch;color:var(--soft)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:2px;border:1px solid currentColor}
+.illus{color:var(--outside-ink)}
+
+/* ---------- top bar ---------- */
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--rule)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.brand svg{display:block}
+.top nav{display:flex;gap:18px}
+.top nav a{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);text-decoration:none}
+.top nav a:hover{color:var(--wall)}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:64px 0 8px}
+.hero h1{font-size:clamp(38px,5.4vw,64px);font-weight:800;margin:16px 0 22px}
+.hero h1 em{font-style:normal;color:var(--wall)}
+.hero .facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px}
+.hero .facts div{font-family:var(--mono);font-size:12.5px;color:var(--soft)}
+.hero .facts b{color:var(--ink);font-weight:500}
+.plan{width:100%;height:auto}
+.plan .wall{fill:none;stroke:var(--wall);stroke-width:2.5;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.4s cubic-bezier(.6,.1,.2,1) .2s forwards}
+.plan .tick{stroke:var(--wall);stroke-width:1.5}
+.plan .flow{fill:none;stroke:var(--soft);stroke-width:1.2;stroke-dasharray:3 5;animation:dash 1.2s linear infinite}
+.plan .flow.in{stroke:var(--inside)}
+.plan .flow.out{stroke:var(--outside)}
+.plan text{font-family:var(--mono);font-size:10.5px;fill:var(--soft);letter-spacing:.04em}
+.plan .lbl{fill:var(--ink);font-weight:500}
+.plan .node{fill:var(--raised);stroke:var(--rule)}
+.plan .gate{fill:var(--wall)}
+.plan .pulse{fill:var(--wall);opacity:.18;transform-origin:center;transform-box:fill-box;animation:pulse 2.4s ease-out infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes dash{to{stroke-dashoffset:-16}}
+@keyframes pulse{0%{transform:scale(.6);opacity:.35}100%{transform:scale(1.8);opacity:0}}
+
+/* ---------- the ask / tl;dr ---------- */
+.tldr{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:44px}
+.tldr>div{padding:22px 24px;border-right:1px solid var(--rule)}
+.tldr>div:last-child{border-right:0}
+.tldr .k{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--wall);margin-bottom:8px}
+.tldr p{font-size:15px}
+
+/* ---------- routing map ---------- */
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.lane{padding:22px;position:relative;overflow:hidden}
+.lane::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.lane .who{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-bottom:10px}
+.lane h3{margin-bottom:8px}
+.lane ul{margin:12px 0 0;padding:0;list-style:none;font-size:14.5px}
+.lane li{padding:6px 0;border-top:1px dashed var(--rule)}
+.lane .bill{margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--soft)}
+.lane.hl{border-color:var(--wall);box-shadow:0 0 0 1px var(--wall)}
+.note{margin-top:14px;font-size:14px;color:var(--soft);max-width:80ch}
+.note b{color:var(--ink)}
+
+/* ---------- value grid ---------- */
+.why{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.why .card{padding:22px}
+.why .vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;font-size:14px}
+.why .vs div{padding:10px 12px;border-radius:3px}
+.why .vs .a{background:#E4E6E1;color:var(--soft)}
+.why .vs .b{background:#E5E8F6;color:var(--ink)}
+.why .vs .h{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;display:block}
+.why .vs .b .h{color:var(--wall)}
+
+/* ---------- budget tree ---------- */
+.tree-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}
+.tree{padding:18px}
+.tree-tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:6px 11px;color:var(--soft)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--raised)}
+.seg button:focus-visible{outline:2px solid var(--wall);outline-offset:-2px}
+.row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr 92px 120px;gap:12px;align-items:center;width:100%;padding:9px 10px;border-radius:3px;cursor:pointer;font-size:14.5px}
+.row:hover{background:#EEF0F8}
+.row:focus-visible{outline:2px solid var(--wall)}
+.row[aria-current="true"]{background:#E5E8F6}
+.row .nm{display:flex;align-items:center;gap:8px;min-width:0}
+.row .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ind{display:inline-block;flex:none}
+.row .amt{font-family:var(--mono);font-size:12.5px;text-align:right;color:var(--soft)}
+.bar{height:8px;background:#DDE0DA;border-radius:2px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--inside);border-radius:2px;transition:width .6s cubic-bezier(.3,.7,.2,1)}
+.bar i.warn{background:var(--outside)}
+.bar i.over{background:var(--refused)}
+.row.l0{font-weight:700}
+.row.l2{font-size:13.5px;color:var(--soft)}
+.detail{padding:22px;display:flex;flex-direction:column;gap:16px}
+.detail .big{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.detail .state{font-family:var(--mono);font-size:12px;padding:8px 10px;border-radius:3px;background:#E4E6E1}
+.detail .state.warn{background:#F6EBD2;color:var(--outside-ink)}
+.detail .state.over{background:#F3DCD6;color:var(--refused)}
+.detail .state.ok{background:#DCE9E1;color:var(--inside)}
+.split{display:flex;height:12px;border-radius:2px;overflow:hidden}
+.split i{display:block;height:100%;transition:flex-grow .6s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--mono);font-size:11.5px;color:var(--soft);margin-top:8px}
+.legend b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.mini{width:100%;border-collapse:collapse;font-size:13.5px}
+.mini td{padding:6px 0;border-top:1px dashed var(--rule)}
+.mini td:last-child{text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--soft)}
+
+/* ---------- guardrails sim ---------- */
+.sim{display:grid;grid-template-columns:.9fr 1.1fr;gap:16px}
+.scen{padding:10px}
+.scen button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;width:100%;padding:12px 12px;border-radius:3px;cursor:pointer;font-size:14.5px}
+.scen button:hover{background:#EEF0F8}
+.scen button:focus-visible{outline:2px solid var(--wall)}
+.scen button[aria-pressed="true"]{background:#E5E8F6}
+.scen .ic{flex:none;font-family:var(--mono);font-size:11px;color:var(--soft);border:1px solid var(--rule);border-radius:2px;padding:1px 5px;margin-top:2px}
+.trace{padding:22px;font-family:var(--mono);font-size:13px}
+.trace .step{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px 0;border-top:1px dashed var(--rule);opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
+.trace .step.on{opacity:1;transform:none}
+.trace .step:first-of-type{border-top:0}
+.trace .who{color:var(--soft);text-transform:uppercase;font-size:11px;letter-spacing:.05em;padding-top:2px}
+.trace .what{font-family:var(--sans);font-size:14.5px}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:3px;font-family:var(--sans);font-weight:600;font-size:15px}
+.verdict.ok{background:#DCE9E1;color:var(--inside)}
+.verdict.redir{background:#E5E8F6;color:var(--wall)}
+.verdict.block{background:#F3DCD6;color:var(--refused)}
+.verdict.warn{background:#F6EBD2;color:var(--outside-ink)}
+.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.layers .card{padding:18px}
+.layers .mono{color:var(--wall);margin-bottom:6px}
+.layers p{font-size:14.5px}
+
+/* ---------- partnership ---------- */
+.weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.wk{padding:22px 20px 20px;border-left:1px solid var(--rule);position:relative}
+.wk:first-child{border-left:0}
+.wk .n{font-family:var(--mono);font-size:12px;color:var(--wall);margin-bottom:6px}
+.wk h3{margin-bottom:10px}
+.wk ul{margin:0;padding:0 0 0 16px;font-size:14px}
+.wk li{margin:4px 0}
+.wk .out{margin-top:12px;font-family:var(--mono);font-size:11.5px;color:var(--inside);text-transform:uppercase;letter-spacing:.04em}
+.timeline{height:4px;background:var(--rule);border-radius:2px;margin-bottom:0;overflow:hidden}
+.timeline i{display:block;height:100%;width:0;background:var(--wall);transition:width 1.6s cubic-bezier(.4,.1,.2,1)}
+.after{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;margin-top:16px;padding:22px}
+.after p{font-size:15px}
+.cta{display:inline-block;background:var(--wall);color:#fff;text-decoration:none;font-weight:700;padding:13px 20px;border-radius:3px;white-space:nowrap}
+.cta:hover{background:var(--wall-2)}
+
+/* ---------- cv ---------- */
+.cv{padding:34px;display:grid;grid-template-columns:.8fr 1.2fr;gap:36px}
+.cv h2{font-size:34px}
+.cv .role{color:var(--wall);font-weight:600;margin:8px 0 14px}
+.cv .contact{font-family:var(--mono);font-size:12px;color:var(--soft);line-height:1.9}
+.cv .contact a{color:var(--soft)}
+.cv .proof{margin-top:22px;padding:16px;border:1px solid var(--wall);border-radius:3px;background:#EEF0F8;font-size:14.5px}
+.cv .proof b{color:var(--wall)}
+.job{padding:12px 0;border-top:1px dashed var(--rule)}
+.job:first-child{border-top:0;padding-top:0}
+.job .hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.job .t{font-weight:700}
+.job .d{font-family:var(--mono);font-size:11.5px;color:var(--soft)}
+.job .o{color:var(--soft);font-size:14px;margin:2px 0 6px}
+.job ul{margin:0;padding-left:16px;font-size:13.8px}
+.job li{margin:3px 0}
+.edu{font-size:13.8px;color:var(--soft);margin-top:12px}
+.edu b{color:var(--ink)}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- responsive ---------- */
+@media screen and (max-width:860px){
+  main{padding:0 18px 60px}
+  .top nav{display:none}
+  .hero,.tree-wrap,.sim,.cv,.why{grid-template-columns:1fr}
+  .hero{padding-top:36px;gap:20px}
+  .lanes,.layers{grid-template-columns:1fr}
+  .tldr{grid-template-columns:1fr}
+  .tldr>div{border-right:0;border-bottom:1px solid var(--rule)}
+  .tldr>div:last-child{border-bottom:0}
+  .weeks{grid-template-columns:1fr 1fr}
+  .wk{border-left:0;border-top:1px solid var(--rule)}
+  .after{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr 70px 80px}
+  .why .vs{grid-template-columns:1fr}
+  section{padding-top:56px}
+}
+@media screen and (max-width:520px){.weeks{grid-template-columns:1fr}.cv{padding:22px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .plan .wall{stroke-dashoffset:0}
+  .rv{opacity:1;transform:none}
+  .trace .step{opacity:1;transform:none}
+}
+
+/* ---------- print: 2 pages + CV ---------- */
+@page{size:A4;margin:11mm 12mm}
+@media print{
+  body{background:#fff;font-size:10.5pt;line-height:1.4;zoom:.74}
+  .hero .facts,.lane>p,.sec-sub .tag{display:none}
+  .plan{max-height:230px}
+  .print-break{break-before:page}
+  h2{max-width:none}
+  .why{grid-template-columns:repeat(4,1fr)}
+  .why .vs{grid-template-columns:1fr}
+  .why h3{font-size:12pt}
+  body::before{display:none}
+  main{max-width:none;padding:0}
+  .top nav,.tree-tools .seg,.no-print{display:none!important}
+  .rv{opacity:1!important;transform:none!important}
+  *{animation:none!important;transition:none!important}
+  .plan .wall{stroke-dashoffset:0}
+  .trace .step{opacity:1;transform:none}
+  section{padding-top:16px;break-inside:auto}
+  .card,.lane,.wk,.job{break-inside:avoid}
+  .hero{padding:12px 0 0;gap:24px;grid-template-columns:1.2fr .8fr}
+  .hero h1{font-size:30pt;margin:6px 0 10px}
+  .lead{font-size:11.5pt}
+  .tldr{margin-top:16px}
+  .tldr>div{padding:10px 14px}
+  .tldr p{font-size:10pt}
+  h2{font-size:17pt}
+  .sec-head{margin-bottom:8px}
+  .sec-sub{margin:4px 0 10px;font-size:10pt}
+  .lane{padding:12px}
+  .lane ul{font-size:9.5pt;margin-top:6px}
+  .lane li{padding:3px 0}
+  .note{font-size:9.5pt;margin-top:8px}
+  .why .card{padding:12px}
+  .why .vs{font-size:9.5pt;margin-top:8px}
+  .why{gap:10px}
+  .tree,.detail{padding:10px}
+  .row{padding:3px 8px;font-size:9.5pt}
+  .row.l2{display:none}
+  .detail{gap:8px}
+  .detail .big{font-size:18pt}
+  .mini{font-size:9pt}
+  .page-2{break-before:page}
+  .sim-print-hide{display:none!important}
+  .sim{grid-template-columns:1fr}
+  .layers{margin-top:0}
+  .layers .card{padding:12px}
+  .layers p{font-size:9.5pt}
+  .wk{padding:10px 12px}
+  .wk ul{font-size:9pt}
+  .timeline{display:none}
+  .after{padding:12px;margin-top:10px}
+  .after p{font-size:10pt}
+  .cv-page{break-before:page}
+  .cv{padding:18px;gap:24px}
+  .job ul{font-size:9.3pt}
+  .job{padding:7px 0}
+  footer{margin-top:16px}
+  .cta{padding:8px 12px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header class="top">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 9 L9 3 H17 L23 9 V17 L17 23 H9 L3 17 Z" fill="none" stroke="#2639A8" stroke-width="2.4"/><circle cx="13" cy="13" r="3" fill="#2639A8"/></svg>
+    Intramura
+  </div>
+  <nav aria-label="Sections">
+    <a href="#where">Where work goes</a>
+    <a href="#budgets">Budgets</a>
+    <a href="#guardrails">Guardrails</a>
+    <a href="#offer">The offer</a>
+    <a href="#jaime">About me</a>
+  </nav>
+</header>
+
+<!-- ============ HERO ============ -->
+<div class="hero">
+  <div>
+    <div class="mono">Prepared for Compass Lexecon senior management · December 2026</div>
+    <h1>Roll out Claude, and know <em>who spent every token, on what matter</em>.</h1>
+    <p class="lead">Claude is billed per token. Before it reaches 400 economists, Intramura sets budgets that follow your practices, offices and matters, and puts guardrails in the tools themselves. Firm-only work stays on your internal platform, and the bill stays predictable.</p>
+    <div class="facts">
+      <div><b>4-week</b> partnership to set it up</div>
+      <div><b>0</b> prompts or documents leave your cloud</div>
+      <div><b>1</b> view across Claude, OpenAI and Gemini</div>
+    </div>
+  </div>
+  <svg class="plan" viewBox="0 0 400 330" role="img" aria-label="Diagram: requests from Claude Code, internal apps and agents pass through the Intramura gateway inside Compass Lexecon's cloud before reaching model providers.">
+    <!-- perimeter (intra muros) -->
+    <path class="wall" d="M40 40 H300 V290 H40 Z"/>
+    <g class="tick"><line x1="40" y1="34" x2="40" y2="46"/><line x1="300" y1="34" x2="300" y2="46"/><line x1="40" y1="284" x2="40" y2="296"/><line x1="300" y1="284" x2="300" y2="296"/></g>
+    <text x="46" y="32">YOUR CLOUD · COMPASS LEXECON</text>
+    <!-- clients -->
+    <rect class="node" x="58" y="72" width="104" height="30" rx="3"/><text class="lbl" x="68" y="91">Claude Code</text>
+    <rect class="node" x="58" y="122" width="104" height="30" rx="3"/><text class="lbl" x="68" y="141">Codex</text>
+    <rect class="node" x="58" y="172" width="104" height="30" rx="3"/><text class="lbl" x="68" y="191">Excel agent</text>
+    <rect class="node" x="58" y="222" width="104" height="30" rx="3"/><text class="lbl" x="68" y="241">Internal apps</text>
+    <!-- gateway -->
+    <circle class="pulse" cx="238" cy="162" r="26"/>
+    <rect class="gate" x="214" y="110" width="48" height="104" rx="3"/>
+    <text x="216" y="232" style="fill:#2639A8;font-weight:500">GATEWAY</text>
+    <text x="203" y="246">budgets · keys</text>
+    <text x="203" y="258">owner + cost</text>
+    <!-- flows in -->
+    <path class="flow in" d="M162 87 C190 87 195 130 214 135"/>
+    <path class="flow in" d="M162 137 C190 137 196 150 214 152"/>
+    <path class="flow in" d="M162 187 C190 187 196 172 214 170"/>
+    <path class="flow in" d="M162 237 C190 237 195 196 214 190"/>
+    <!-- flows out -->
+    <path class="flow out" d="M262 140 C300 140 320 92 360 92"/>
+    <path class="flow out" d="M262 162 H360"/>
+    <path class="flow out" d="M262 184 C300 184 320 232 360 232"/>
+    <text x="318" y="84">Anthropic</text>
+    <text x="318" y="154">OpenAI</text>
+    <text x="318" y="250">Gemini</text>
+  </svg>
+</div>
+
+<div class="tldr card rv">
+  <div><div class="k">The question</div><p>Claude Enterprise already shows usage per person. Management also needs spend <b>by practice, office and matter</b>, limits that hold, and a way to keep paid tools on the work they're meant for.</p></div>
+  <div><div class="k">What we do</div><p>A 4-week partnership. We set up Claude Code and Codex for the firm with guardrails, and install Intramura in your cloud so every API token has an owner, a matter and a budget.</p></div>
+  <div><div class="k">What you get</div><p>A pilot practice live by week 3, then a readout to senior management: what was spent, by whom and on which matters, and the budgets and rules to roll out firm-wide.</p></div>
+</div>
+
+<!-- ============ 1 WHERE WORK GOES ============ -->
+<section id="where">
+  <div class="sec-head"><span class="num">01</span><h2>Each kind of AI work has a home</h2></div>
+  <p class="sec-sub">Your internal platform stays the default. Paid tools are for what it can't do, and anything billed per token goes through a gateway you control.</p>
+  <div class="lanes">
+    <div class="lane card rv" style="--c:var(--inside)">
+      <div class="who">Stays internal</div>
+      <h3>Your internal AI platform</h3>
+      <p style="font-size:14.5px;color:var(--soft)">The GPT chat and Claude document collections you already run.</p>
+      <ul><li>Confidential client documents</li><li>Document review against a case collection</li><li>General questions</li></ul>
+      <div class="bill">Billing: as today</div>
+    </div>
+    <div class="lane card rv" style="--c:var(--soft)">
+      <div class="who">Seats</div>
+      <h3>Claude Enterprise chat · Copilot Pro</h3>
+      <p style="font-size:14.5px;color:var(--soft)">Everyday chat in the Claude app and Copilot in Office.</p>
+      <ul><li>Drafting and summarising</li><li>Quick analysis in a chat window</li><li>Copilot inside Word and Excel</li></ul>
+      <div class="bill">Billing: per seat / Anthropic's own admin reports</div>
+    </div>
+    <div class="lane card hl rv" style="--c:var(--wall)">
+      <div class="who">Through Intramura</div>
+      <h3>Claude Code, Codex, agents &amp; apps</h3>
+      <p style="font-size:14.5px;color:var(--soft)">The heavy, per-token work, where costs can run away.</p>
+      <ul><li>Excel and data analysis with code</li><li>Web scraping and online data compiling</li><li>Web research agents</li><li>Apps your IT team builds on the API</li></ul>
+      <div class="bill">Billing: per token, owned by a person, team and matter</div>
+    </div>
+  </div>
+  <p class="note"><b>To be clear:</b> Intramura sits in front of API traffic. It doesn't intercept chat in the Claude app, which Anthropic's admin console already reports by person. It covers the per-token work: Claude Code, Codex, agents and your own apps, where a single runaway script can cost more than a month of seats.</p>
+</section>
+
+<!-- ============ 2 WHY ============ -->
+<section id="why">
+  <div class="sec-head"><span class="num">02</span><h2>What this adds to Claude's own admin console</h2></div>
+  <div class="why">
+    <div class="card rv">
+      <h3>Budgets that follow your org chart</h3>
+      <div class="vs">
+        <div class="a"><span class="h">Provider console</span>Usage by person, after the fact.</div>
+        <div class="b"><span class="h">Intramura</span>Budgets per practice, office, team, person or app. Monthly, quarterly or per matter. Alerts go up the management chain at 50, 80 and 100%, and limits can stop spend, not just report it.</div>
+      </div>
+    </div>
+    <div class="card rv">
+      <h3>Cost per matter, so you can see ROI</h3>
+      <div class="vs">
+        <div class="a"><span class="h">Provider console</span>No idea which case a token was for.</div>
+        <div class="b"><span class="h">Intramura</span>A key per matter or project, so AI cost sits next to the hours on a case. Finance sees which matters AI paid off on, and which it didn't.</div>
+      </div>
+    </div>
+    <div class="card rv">
+      <h3>Not locked in to one provider</h3>
+      <div class="vs">
+        <div class="a"><span class="h">Provider console</span>One provider, one bill, one view.</div>
+        <div class="b"><span class="h">Intramura</span>One gateway in front of Anthropic, OpenAI, Gemini, Azure or Bedrock. If another lab pulls ahead, switch models and keep the same budgets, keys and reports.</div>
+      </div>
+    </div>
+    <div class="card rv">
+      <h3>Confidential by design</h3>
+      <div class="vs">
+        <div class="a"><span class="h">Typical SaaS gateway</span>Your prompts pass through the vendor's servers.</div>
+        <div class="b"><span class="h">Intramura</span>Runs inside your own cloud account. Prompts, documents and keys never reach us. We record who, which model and what it cost, not what was asked. Leavers lose access the day HR removes them.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 BUDGETS (interactive) ============ -->
+<section id="budgets" class="page-2">
+  <div class="sec-head"><span class="num">03</span><h2>Budgets per practice, office and matter</h2></div>
+  <p class="sec-sub">Click a practice or team to see what its lead and finance would see. <span class="tag illus">Illustrative structure and numbers</span></p>
+  <div class="tree-wrap">
+    <div class="tree card">
+      <div class="tree-tools">
+        <span class="mono">API spend · this period</span>
+        <div class="seg" role="group" aria-label="Period">
+          <button type="button" data-period="month" aria-pressed="true">Month</button>
+          <button type="button" data-period="quarter" aria-pressed="false">Quarter</button>
+        </div>
+      </div>
+      <div id="rows" role="list"></div>
+    </div>
+    <div class="detail card" aria-live="polite" id="detail"></div>
+  </div>
+</section>
+
+<!-- ============ 4 GUARDRAILS (interactive) ============ -->
+<section id="guardrails">
+  <div class="sec-head"><span class="num">04</span><h2>Guardrails in the tools, not guesswork afterwards</h2></div>
+  <p class="sec-sub">We don't read prompts to guess what people were doing. Instead, Claude Code and Codex are set up so the firm's rules apply as people work. Pick a situation to see what happens. <span class="tag illus">Example rules: the real ones are written with your IT team</span></p>
+  <div class="sim sim-print-hide">
+    <div class="scen card" role="group" aria-label="Situations" id="scen"></div>
+    <div class="trace card" id="trace" aria-live="polite"></div>
+  </div>
+  <div class="layers">
+    <div class="card rv"><div class="mono">In the tool</div><h3 style="margin-bottom:6px">Firm-wide settings and hooks</h3><p>Claude Code and Codex support admin-managed settings the user can't switch off. Hooks check each action: they block reading confidential case folders, send document review to the internal platform, and keep web access to approved sites.</p></div>
+    <div class="card rv"><div class="mono">At the gateway</div><h3 style="margin-bottom:6px">Keys, budgets and limits</h3><p>Every request carries a personal or matter key, so it has an owner. Budgets either stop spend or alert the practice lead. Personal use shows up as spend with no matter, and the person's own budget caps it.</p></div>
+    <div class="card rv"><div class="mono">In the reports</div><h3 style="margin-bottom:6px">Who, what tool, which matter</h3><p>Spend by person, practice, office, matter, tool and model, monthly or quarterly. Finance can allocate budgets on real numbers, and teams can manage their own.</p></div>
+  </div>
+</section>
+
+<!-- ============ 5 OFFER ============ -->
+<section id="offer">
+  <div class="sec-head"><span class="num">05</span><h2>A 4-week partnership for the Claude rollout</h2></div>
+  <p class="sec-sub">I set up Claude Code, Codex and the guardrails with your IT team, and install Intramura in your cloud. One practice goes live in week 3, and senior management gets a readout in week 4.</p>
+  <div class="card">
+    <div class="timeline no-print"><i id="tl"></i></div>
+    <div class="weeks">
+      <div class="wk"><div class="n">WEEK 1</div><h3>Map and install</h3><ul><li>Workshop with IT and management: which work goes where</li><li>Intramura installed in your cloud</li><li>SSO and staff list connected; org tree and budgets set</li></ul><div class="out">Out: agreed rules, gateway live</div></div>
+      <div class="wk"><div class="n">WEEK 2</div><h3>Set up the tools</h3><ul><li>Claude Code and Codex, firm-managed settings</li><li>Guardrail hooks and approved web sources</li><li>Ready-made workflows for Excel analysis, scraping and research</li></ul><div class="out">Out: tooling ready to install</div></div>
+      <div class="wk"><div class="n">WEEK 3</div><h3>Pilot practice live</h3><ul><li>One practice, roughly 20 to 30 people</li><li>Training session, then tuning the rules</li><li>First spend report by person, tool and matter</li></ul><div class="out">Out: real numbers</div></div>
+      <div class="wk"><div class="n">WEEK 4</div><h3>Readout and rollout</h3><ul><li>Readout to senior management: spend, value per matter</li><li>Proposed budgets per practice and office</li><li>Firm-wide rollout plan, runbook and handover</li></ul><div class="out">Out: go / no-go for the firm</div></div>
+    </div>
+  </div>
+  <div class="after card">
+    <p><b>After the four weeks</b>, Intramura keeps running inside your cloud and we operate it: updates, new models as they ship, and budgets that stay in step with your org chart. Pricing is per person using AI that month, with no per-token fees, so we have no reason to grow your usage.</p>
+    <a class="cta" href="mailto:jluengorozas@gmail.com?subject=Compass%20Lexecon%20%C3%97%20Intramura">Set up a 30-minute call</a>
+  </div>
+</section>
+
+<!-- ============ 6 CV ============ -->
+<section id="jaime" class="cv-page">
+  <div class="sec-head"><span class="num">06</span><h2>Who you'd be working with</h2></div>
+  <div class="cv card">
+    <div>
+      <h2>Jaime Luengo Rozas</h2>
+      <div class="role">Founder, Intramura · Applied AI engineer</div>
+      <div class="contact">
+        Madrid · English &amp; Spanish<br>
+        <a href="mailto:jluengorozas@gmail.com">jluengorozas@gmail.com</a><br>
+        (+34) 614 347 562<br>
+        <a href="https://jaimeluengo.com">jaimeluengo.com</a> · <a href="https://www.linkedin.com/in/jaime-luengo-rozas">LinkedIn</a>
+      </div>
+      <div class="proof"><b>I've done this before.</b> At a London macro hedge fund I built the LLM gateway every one of ~600 employees and 30 teams used, about $1M a month of model spend. Seeing spend per team let us bring a team that was spending heavily, with no visible return, back to a sensible budget, and both the team and finance could see why.</div>
+      <div class="edu"><b>M.Eng. Electrical &amp; Computer Engineering</b>, Cornell University · <b>B.S. Electrical Engineering</b>, Comillas ICAI / UT Austin (3rd of 216) · IEEE PESGM Best Paper 2018</div>
+    </div>
+    <div>
+      <div class="job">
+        <div class="hd"><span class="t">AI Platform Engineer</span><span class="d">Oct 2025 – present</span></div>
+        <div class="o">Global macro hedge fund, London (~$22B AUM)</div>
+        <ul>
+          <li>Built the firm's LLM gateway: the single path to AI models for ~600 employees across 30 teams, with key management, model routing, rate limits and per-team cost attribution against a firm-wide budget</li>
+          <li>Built a platform running ~2,000 AI agent jobs a day, with sandboxing, permissions and run budgets, and onboarded five teams from data, testing, DevOps, IT and quant technology</li>
+          <li>Shipped an AI agent that reviews every pull request in the firm (~1,000 a day), and one that implements engineering tickets on its own</li>
+        </ul>
+      </div>
+      <div class="job">
+        <div class="hd"><span class="t">Software Engineer → Senior Software Engineer</span><span class="d">2020 – 2025</span></div>
+        <div class="o">Google Cloud · Cloud Run serving infrastructure</div>
+        <ul>
+          <li>Tech lead of a serving data plane carrying 400 TB of traffic a day across 100,000+ production VMs</li>
+          <li>Led a network service from private preview to general availability, and unblocked FedRAMP compliance for enterprise customers</li>
+        </ul>
+      </div>
+      <div class="job">
+        <div class="hd"><span class="t">Software Engineer</span><span class="d">2019</span></div>
+        <div class="o">Meta (Facebook)</div>
+        <ul><li>Built the data ingestion framework that brought 50 million businesses onto Facebook business pages</li></ul>
+      </div>
+      <div class="job">
+        <div class="hd"><span class="t">Machine Learning Research Assistant</span><span class="d">2017 – 2019</span></div>
+        <div class="o">Cornell University</div>
+        <ul><li>Deep learning for power-system state estimation, 8× better than the classical method (IEEE Best Paper)</li></ul>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <span class="mono">Intramura · AI spend control inside your own cloud</span>
+    <span class="mono">Confidential · prepared for Compass Lexecon</span>
+  </footer>
+</section>
+
+</main>
+
+<script>
+(() => {
+  const C = {inside:'#2F6B4F', wall:'#2639A8', outside:'#C98A00', refused:'#B2361F', soft:'#5A606A'};
+  const TOOLS = [['Claude Code','#2639A8'],['Codex','#6E7FD6'],['Agents & scripts','#2F6B4F'],['Internal apps','#C98A00']];
+  // Illustrative org: practices -> teams. Budget/spend in EUR per month.
+  const ORG = {
+    name:'Compass Lexecon · Europe', budget:24000, spent:15900, mode:'notify', split:[46,14,26,14],
+    top:[['Matter 2417 · merger review',2140],['Matter 2409 · securities case',1640],['Internal: research assistant app',1310]],
+    kids:[
+      {name:'Competition & Antitrust', budget:8000, spent:6720, mode:'notify', split:[52,12,28,8],
+        top:[['Matter 2417 · merger review',2140],['Matter 2431 · market study',890],['No matter (personal key)',260]],
+        kids:[{name:'Merger control team',budget:4800,spent:4610},{name:'Abuse & cartels team',budget:3200,spent:2110}]},
+      {name:'Damages & Disputes', budget:5000, spent:2950, mode:'hard', split:[40,20,34,6],
+        top:[['Matter 2388 · damages claim',1180],['Matter 2402 · follow-on claim',720],['No matter (personal key)',140]],
+        kids:[{name:'Damages modelling',budget:3000,spent:2210},{name:'Litigation support',budget:2000,spent:740}]},
+      {name:'International Arbitration', budget:3500, spent:1220, mode:'notify', split:[38,10,44,8],
+        top:[['Matter 2376 · investment treaty',610],['Matter 2420 · commercial award',380],['No matter (personal key)',90]],
+        kids:[{name:'Valuation team',budget:2000,spent:830},{name:'Quantum team',budget:1500,spent:390}]},
+      {name:'Financial Markets & Valuation', budget:3000, spent:3240, mode:'hard', split:[62,18,16,4],
+        top:[['Matter 2409 · securities case',1640],['Matter 2395 · valuation dispute',980],['No matter (personal key)',310]],
+        kids:[{name:'Securities team',budget:1800,spent:2150},{name:'Valuation team',budget:1200,spent:1090}]},
+      {name:'Data Science & IT', budget:4500, spent:1770, mode:'notify', split:[34,22,4,40],
+        top:[['Internal: research assistant app',1310],['Internal: data-room indexer',290],['Tooling and tests',170]],
+        kids:[{name:'Data science',budget:2500,spent:1240},{name:'IT · internal apps',budget:2000,spent:530}]}
+    ]
+  };
+  const flat = [];
+  (function walk(n,l){ flat.push({...n,level:l,ref:n}); (n.kids||[]).forEach(k=>walk(k,l+1)); })(ORG,0);
+  let period = 'month', selected = 1;
+  const mult = () => period==='quarter' ? 3 : 1;
+  const fmt = v => '€' + Math.round(v*mult()).toLocaleString('en-GB');
+  const pct = n => n.spent / n.budget;
+  const cls = p => p>=1 ? 'over' : p>=.8 ? 'warn' : '';
+  const rowsEl = document.getElementById('rows'), detailEl = document.getElementById('detail');
+
+  function renderRows(){
+    rowsEl.innerHTML = '';
+    flat.forEach((n,i) => {
+      const p = pct(n), b = document.createElement('button');
+      b.type='button'; b.className = 'row l'+n.level; b.setAttribute('role','listitem');
+      b.setAttribute('aria-current', i===selected ? 'true':'false');
+      b.innerHTML = `<span class="nm"><span class="ind" style="width:${n.level*16}px"></span><span>${n.name}</span></span>
+        <span class="amt">${fmt(n.spent)}</span>
+        <span class="bar" title="${Math.round(p*100)}% of budget"><i class="${cls(p)}" style="width:${Math.min(p,1)*100}%"></i></span>`;
+      b.addEventListener('click', () => { selected = i; renderRows(); renderDetail(); });
+      rowsEl.appendChild(b);
+    });
+  }
+  function renderDetail(){
+    const n = flat[selected], p = pct(n);
+    const parent = flat.find(f => (f.kids||[]).includes(n.ref));
+    const owner = n.level===0 ? 'Finance' : n.level===1 ? 'Practice lead' : 'Team lead';
+    const mode = n.mode || (parent && parent.mode) || 'notify';
+    let state, sc;
+    if (p>=1) { sc='over'; state = mode==='hard' ? `Over budget: new requests are stopped. ${owner} and finance notified; budget can be raised in one click.` : `Over budget: ${owner} and finance notified. Spend continues (alert-only budget).`; }
+    else if (p>=.8) { sc='warn'; state = `${Math.round(p*100)}% used: alert sent to ${owner.toLowerCase()} and the level above.`; }
+    else { sc='ok'; state = `${Math.round(p*100)}% used: on track.`; }
+    const src = n.split ? n : parent || ORG;
+    const top = (n.top || (parent && parent.top) || []).slice(0,3);
+    detailEl.innerHTML = `
+      <div><div class="mono">${n.level===0?'Firm':n.level===1?'Practice':'Team'} · owner: ${owner}</div>
+      <h3 style="font-size:22px;margin-top:6px">${n.name}</h3></div>
+      <div><span class="big">${fmt(n.spent)}</span> <span style="color:var(--soft)">of ${fmt(n.budget)} ${period==='quarter'?'this quarter':'this month'}</span>
+        <div class="bar" style="height:10px;margin-top:10px"><i class="${cls(p)}" style="width:${Math.min(p,1)*100}%"></i></div></div>
+      <div class="state ${sc}">${state} <span style="opacity:.75">· Limit type: ${mode==='hard'?'stops spend':'alerts only'}</span></div>
+      <div><div class="mono" style="margin-bottom:8px">Spend by tool${n.split?'':' (practice level)'}</div>
+        <div class="split">${src.split.map((v,i)=>`<i style="flex-grow:${v};background:${TOOLS[i][1]}"></i>`).join('')}</div>
+        <div class="legend">${TOOLS.map((t,i)=>`<span><b style="background:${t[1]}"></b>${t[0]} ${src.split[i]}%</span>`).join('')}</div></div>
+      <div><div class="mono" style="margin-bottom:4px">Top matters &amp; apps${n.top?'':' (practice level)'}</div>
+        <table class="mini">${top.map(t=>`<tr><td>${t[0]}</td><td>${fmt(t[1])}</td></tr>`).join('')}</table></div>`;
+  }
+  document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => {
+    period = b.dataset.period;
+    document.querySelectorAll('[data-period]').forEach(x => x.setAttribute('aria-pressed', x===b ? 'true':'false'));
+    renderRows(); renderDetail();
+  }));
+  renderRows(); renderDetail();
+
+  // Guardrail situations
+  const SCEN = [
+    {ic:'XLS', t:'An economist asks Claude Code to clean and analyse public trade data in Excel', steps:[
+      ['Claude Code','Opens the spreadsheet and writes a Python script to clean it'],
+      ['Hook','Folder is a working folder, not a client case folder: allowed'],
+      ['Gateway','Request carries the key for Matter 2417, within the practice budget'],
+      ['Report','€0.84 recorded against Matter 2417 · Competition · Claude Code']],
+      v:['ok','Allowed, and charged to the matter']},
+    {ic:'DOC', t:'Someone points Claude Code at a confidential client folder to review the documents', steps:[
+      ['Claude Code','Tries to read files under \\\\cases\\2388\\client-confidential\\'],
+      ['Hook','Path matches a protected case folder: read blocked'],
+      ['Message',"“Client documents stay on the internal platform. Use the Matter 2388 collection there.”"]],
+      v:['redir','Redirected to the internal platform, and nothing left the firm']},
+    {ic:'WEB', t:'A research agent compiles tariff and price data from public websites', steps:[
+      ['Codex','Fetches pages from the regulator and from company websites'],
+      ['Hook','Domains are on the firm’s approved list for research'],
+      ['Gateway','Matter key for 2431, 64% of team budget used'],
+      ['Report','Spend appears under Matter 2431 · Web research agent']],
+      v:['ok','Allowed, and charged to the matter']},
+    {ic:'URL', t:'Someone tries to upload a working file to a personal file-sharing site', steps:[
+      ['Claude Code','Attempts to upload a file to a personal cloud drive'],
+      ['Hook','Destination is on the firm’s block list'],
+      ['Message','“Uploads to personal storage are not permitted. Contact IT if you need to share externally.”']],
+      v:['block','Blocked before anything is sent']},
+    {ic:'€', t:'A script loops overnight and burns through a team’s budget', steps:[
+      ['Script','Calls the model thousands of times on a test run'],
+      ['Gateway','Team reaches 80%: alert to the team lead and practice lead'],
+      ['Gateway','Team reaches 100% on a stop-spend budget: further requests refused'],
+      ['Report','Morning summary shows the key, the person and the hour it started']],
+      v:['warn','Stopped at the budget, not discovered on next month’s invoice']},
+    {ic:'?', t:'Someone uses their personal key for things unrelated to any matter', steps:[
+      ['Gateway','Requests carry the person’s own key and no matter'],
+      ['Budget','Counted against their small personal monthly allowance'],
+      ['Report','Shown as “no matter” spend per person; the lead sees outliers']],
+      v:['warn','Capped and visible, without reading anyone’s prompts']}
+  ];
+  const scenEl = document.getElementById('scen'), traceEl = document.getElementById('trace');
+  let timers = [];
+  function play(i){
+    timers.forEach(clearTimeout); timers=[];
+    [...scenEl.children].forEach((b,j)=>b.setAttribute('aria-pressed', j===i?'true':'false'));
+    const s = SCEN[i];
+    traceEl.innerHTML = `<div class="mono" style="margin-bottom:10px">What happens</div>` +
+      s.steps.map(st=>`<div class="step"><div class="who">${st[0]}</div><div class="what">${st[1]}</div></div>`).join('') +
+      `<div class="verdict ${s.v[0]} step">${s.v[1]}</div>`;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    traceEl.querySelectorAll('.step').forEach((el,k)=>{ if(reduce) el.classList.add('on'); else timers.push(setTimeout(()=>el.classList.add('on'), 120+k*380)); });
+  }
+  SCEN.forEach((s,i)=>{ const b=document.createElement('button'); b.type='button'; b.innerHTML=`<span class="ic">${s.ic}</span><span>${s.t}</span>`; b.addEventListener('click',()=>play(i)); scenEl.appendChild(b); });
+  play(1);
+
+  // reveal on scroll + timeline
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }), {threshold:.12});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+  const tl = document.getElementById('tl');
+  new IntersectionObserver((es,o)=>es.forEach(e=>{ if(e.isIntersecting){ tl.style.width='100%'; o.disconnect(); } }),{threshold:.4}).observe(tl);
+  addEventListener('beforeprint', () => document.querySelectorAll('.rv').forEach(el=>el.classList.add('in')));
+})();
+</script>
+</body>
+</html>
